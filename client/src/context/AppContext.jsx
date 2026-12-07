@@ -57,6 +57,9 @@ export const AppContextProvider = (props) => {
                 
                 
             } else{
+                localStorage.removeItem('companyToken')
+                setCompanyToken(null)
+                setCompanyData(null)
                 toast.error(data.message)
             }
 
