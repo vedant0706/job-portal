@@ -75,7 +75,7 @@ const ApplyJob = () => {
 
   const checkAlreadyApplied = () => {
     const hasApplied = userApplications.some(
-      item => item.jobId._id === JobData._id,
+      item => item.jobId && item.jobId._id === JobData._id,
     );
     setIsAlreadyApplied(hasApplied);
   };

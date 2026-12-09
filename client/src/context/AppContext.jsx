@@ -60,7 +60,9 @@ export const AppContextProvider = (props) => {
                 localStorage.removeItem('companyToken')
                 setCompanyToken(null)
                 setCompanyData(null)
-                toast.error(data.message)
+                if (data.message !== 'jwt expired') {
+                    toast.error(data.message)
+                }
             }
 
         } catch (error) {

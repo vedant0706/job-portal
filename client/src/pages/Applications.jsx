@@ -127,7 +127,7 @@ const Application = () => {
           </thead>
           <tbody>
             {userApplications.map((job, index) =>
-              true ? (
+              job.jobId && job.companyId ? (
                 <tr key={index}>
                   <td className="py-3 px-4 flex items-center gap-2 border-b">
                     <img className="w-8 h-8" src={job.companyId.image} alt="" />
