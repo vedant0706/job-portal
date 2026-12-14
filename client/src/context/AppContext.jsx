@@ -7,7 +7,7 @@ export const AppContext = createContext();
 
 export const AppContextProvider = (props) => {
 
-    const backendUrl = import.meta.env.VITE_BACKEND_URL
+    const backendUrl = (import.meta.env.VITE_BACKEND_URL || '').replace(/\/+$/, '')
 
     const {user} = useUser();
     const {getToken} = useAuth();
@@ -35,8 +35,7 @@ export const AppContextProvider = (props) => {
             const {data} = await axios.get(backendUrl + '/api/jobs')
 
             if(data.success){
-                setJobs(data.jobs)
-                console.log(data.jobs)
+                setJobs(Array.isArray(data.jobs) ? data.jobs : [])
             } else{
                 toast.error(data.message)
             }
@@ -98,7 +97,7 @@ export const AppContextProvider = (props) => {
 
             )
             if(data.success){
-                setUserApplications(data.applications)
+                setUserApplications(Array.isArray(data.applications) ? data.applications : [])
             } else{
                 toast.error(data.message)
             }

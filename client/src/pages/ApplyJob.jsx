@@ -34,10 +34,10 @@ const ApplyJob = () => {
     try {
       const { data } = await axios.get(backendUrl + `/api/jobs/${id}`);
 
-      if (data.success) {
+      if (data?.success && data.job) {
         setJobData(data.job);
       } else {
-        toast.error(data.message);
+        toast.error(data?.message || "Failed to load job details");
       }
     } catch (error) {
       toast.error(error.message);
@@ -74,7 +74,8 @@ const ApplyJob = () => {
   };
 
   const checkAlreadyApplied = () => {
-    const hasApplied = userApplications.some(
+    const applicationsList = Array.isArray(userApplications) ? userApplications : [];
+    const hasApplied = applicationsList.some(
       item => item.jobId && item.jobId._id === JobData._id,
     );
     setIsAlreadyApplied(hasApplied);
@@ -85,7 +86,7 @@ const ApplyJob = () => {
   }, [id]);
 
   useEffect(() => {
-    if (userApplications.length > 0 && JobData) {
+    if (Array.isArray(userApplications) && userApplications.length > 0 && JobData) {
       checkAlreadyApplied();
     }
   }, [JobData, userApplications, id]);
@@ -100,7 +101,7 @@ const ApplyJob = () => {
             <div className="flex flex-col md:flex-row items-center">
               <img
                 className="h-24 bg-white rounded-lg p-4 mr-4 max-md:mb-4 border border-white"
-                src={JobData.companyId.image}
+                src={JobData.companyId?.image || assets.company_icon}
                 alt=""
               />
               <div className="text-center md:text-left text-neutral-700">
@@ -110,7 +111,7 @@ const ApplyJob = () => {
                 <div className="flex flex-row flex-wrap max-md:justify-center gap-y-2 gap-6 items-center text-gray-600 mt-2">
                   <span className="flex items-center gap-1">
                     <img src={assets.suitcase_icon} alt="" />
-                    {JobData.companyId.name}
+                    {JobData.companyId?.name}
                   </span>
                   <span className="flex items-center gap-1">
                     <img src={assets.location_icon} alt="" />
@@ -160,16 +161,18 @@ const ApplyJob = () => {
             {/* RIght section More Jobs */}
 
             <div className="w-full lg:w-1/3 mt-8 lg:mt-0 lg:ml-8 space-y-5">
-              <h2>More jobs from {JobData.companyId.name}</h2>
-              {jobs
+              <h2>More jobs from {JobData.companyId?.name}</h2>
+              {(Array.isArray(jobs) ? jobs : [])
                 .filter(
                   (job) =>
                     job._id !== JobData._id &&
-                    job.companyId._id === JobData.companyId._id,
+                    job.companyId?._id &&
+                    job.companyId._id === JobData.companyId?._id,
                 )
                 .filter((job) => {
                   // Set of applied jobIDs
-                  const appliedJobsIds = new Set(userApplications.map(app => app.jobId && app.jobId._id))
+                  const applicationsList = Array.isArray(userApplications) ? userApplications : [];
+                  const appliedJobsIds = new Set(applicationsList.map(app => app.jobId && app.jobId._id))
                   // return true if the user has not already applied for this job
                   return !appliedJobsIds.has(job._id)
                 })
