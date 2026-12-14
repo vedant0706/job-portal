@@ -102,6 +102,10 @@ const ApplyJob = () => {
               <img
                 className="h-24 bg-white rounded-lg p-4 mr-4 max-md:mb-4 border border-white"
                 src={JobData.companyId?.image || assets.company_icon}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = assets.company_icon;
+                }}
                 alt=""
               />
               <div className="text-center md:text-left text-neutral-700">
